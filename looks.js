@@ -50,7 +50,7 @@
   /* ---- items come up out of their smoke the first time you scroll to them ---- */
   let io=null; const cards=()=>document.querySelectorAll('.card,.fitcard');
   function rise(v){ if(io){ io.disconnect(); io=null; } cards().forEach(c=>c.classList.remove('wait','rise')); if(!v||calm||!window.IntersectionObserver) return;
-    io=new IntersectionObserver(es=>{ let n=0; es.forEach(e=>{ if(!e.isIntersecting) return; const c=e.target; io.unobserve(c); if(!c.classList.contains('wait')) return; c.style.setProperty('--d',(n++%4*.09).toFixed(2)+'s'); c.classList.replace('wait','rise'); setTimeout(()=>c.classList.remove('rise'),1500); }); },{rootMargin:'0px 0px -8% 0px'});
+    io=new IntersectionObserver(es=>{ let n=0; es.forEach(e=>{ if(!e.isIntersecting) return; const c=e.target; io.unobserve(c); if(!c.classList.contains('wait')) return; c.style.setProperty('--d',(n++%4*.09).toFixed(2)+'s'); Promise.all([...c.querySelectorAll('img')].map(i=>i.complete||new Promise(r=>{ i.onload=i.onerror=r; }))).then(()=>{ if(c.classList.replace('wait','rise')) setTimeout(()=>c.classList.remove('rise'),1500); }); }); },{rootMargin:'0px 0px -8% 0px'});
     const low=innerHeight; cards().forEach(c=>{ if(c.getBoundingClientRect().top>low*.92){ c.classList.add('wait'); io.observe(c); } }); }
 
   /* ---- season cursor with a faint trail (only with a mouse) ---- */
