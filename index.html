@@ -138,7 +138,7 @@ html,body{background:var(--bg)}
 .cat:hover{background:rgba(255,255,255,.55)}
 .cat.now{background:var(--ink);color:#fff}
 .cat:focus-visible,.card:focus-visible,.fitcard:focus-visible{outline:3px solid #2f6fa3;outline-offset:2px}
-.hero{margin:4px var(--pad) var(--gap);height:21vw;min-height:170px;border-radius:var(--r);background:#25211d url(banner.jpg) center/cover;display:flex;align-items:center;overflow:hidden}
+.hero{margin:4px var(--pad) var(--gap);height:21vw;min-height:170px;border-radius:var(--r);background:#17181a;display:flex;align-items:center;overflow:hidden}
 .hero h1{margin:0;padding-left:clamp(18px,2vw,38px);max-width:5.9em;color:#fff;font:400 clamp(44px,5.9vw,113px)/1.3 Anton,Archivo,sans-serif;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 html:not([lang=en]) .hero h1{font-size:clamp(30px,4.2vw,80px);line-height:1.2;max-width:8em}
 .layout{grid-template-columns:minmax(0,1fr) var(--side);gap:var(--gap);padding:0 var(--pad);min-height:0}
@@ -626,11 +626,10 @@ body{position:relative}.fitcard,.foot{position:relative}
 })();
 </script>
 <!-- /cw-season -->
-<!-- cw-3d: banner words float over their photo, item boxes tilt when pointed at (scroll-driven on phones) -->
+<!-- cw-3d: banner words float over the smoke, item boxes tilt when pointed at (scroll-driven on phones) -->
 <style>
 .hero{position:relative}.hero h1{position:relative}
-.hero{background-image:none}
-.hbg{position:absolute;inset:-24px;background:url(banner.jpg) center/cover;border-radius:0;transform:translate3d(calc(var(--mx)*-16px),calc(var(--my)*-9px),0)}
+.hbg{position:absolute;inset:-24px;transform:translate3d(calc(var(--mx)*-16px),calc(var(--my)*-9px),0)}
 .hero h1{transform:translate3d(calc(var(--mx)*13px),calc(var(--my)*7px),0);text-shadow:calc(var(--mx)*-7px) calc(6px + var(--my)*-5px) 22px rgba(0,0,0,.45)}
 .card .ph,.fitcard .mosaic,.cwcap.tilt{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
 .live .ph,.live .mosaic,.live .cwcap.tilt{transition:transform .09s linear,box-shadow .25s;transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry))}
@@ -646,7 +645,7 @@ body{position:relative}.fitcard,.foot{position:relative}
 (function(){
   const R=document.documentElement.style, hero=document.querySelector('.hero');
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  hero.insertAdjacentHTML('afterbegin','<div class="hbg"></div>');
+  hero.insertAdjacentHTML('afterbegin','<div class="hbg"></div><div class="hrim"></div>');
   const cl=v=>Math.max(-1,Math.min(1,v)), T={mx:0,my:0}, C={mx:0,my:0}; let run=false, card=null;
   function put(){ for(const k in C) R.setProperty('--'+k,C[k].toFixed(4)); }
   function tick(){ let go=false; for(const k in C){ const d=T[k]-C[k]; if(Math.abs(d)>.001){ C[k]+=d*.09; go=true; } } put(); if(go) requestAnimationFrame(tick); else run=false; }
@@ -675,7 +674,7 @@ body{position:relative}.fitcard,.foot{position:relative}
 </script>
 <!-- /cw-3d -->
 
-<!-- cw-depth: surfaces that act like windows. Three layers sit at different depths behind the letters, the fit boxes and the black buttons;
+<!-- cw-depth: surfaces that act like windows. Three layers sit at different depths behind the banner, the letters, the fit boxes and the black buttons;
      the page slides over them when it scrolls, and they drift slowly by themselves. Nothing follows the mouse. -->
 <style>
 /* the title and the logo: smoke seen through the letters, which float a little above the page */
@@ -718,19 +717,19 @@ body.deep .cat.now,body.deep .buy:not(:disabled){box-shadow:inset 0 0 0 99px rgb
       [tile((x,y)=>{ const n=cl((b(x,y)-.45)*4.2); return [...dim,n*(logo?.7:.8)]; }),420*z,.62,-8,-5],
       [tile((x,y)=>{ const n=cl((a(x,y)-.3)*2.2); return [...base.map((v,i)=>v+(dim[i]-v)*n*(logo?.5:.6)),1]; }),520*z,1,5,-3]]; }
   const made={}; let where='', season='', words=false, night=false, L=null, req=0, odd=false, lastY=-1;
-  const BASE_SEL='.fitcard .mosaic,.cat.now,.buy:not(:disabled)', EVERY='.hero h1,.wordmark,.fitcard .mosaic,.cat,.buy,.card .ph'; let SEL='';
+  const BASE_SEL='.fitcard .mosaic,.cat.now,.buy:not(:disabled)', EVERY='.hbg,.hrim,.hero h1,.wordmark,.fitcard .mosaic,.cat,.buy,.card .ph'; let SEL='';
   const seen=new Set(), io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{rootMargin:'60px'});
   document.querySelectorAll(EVERY).forEach(e=>io.observe(e));
   function frame(now){ req=0; if(!L) return; if(CWSeason.name!==season) paint(); odd=!odd; if(odd&&scrollY===lastY){ req=requestAnimationFrame(frame); return; } lastY=scrollY; const t=calm?0:now/1000, sy=scrollY, out=[];
     seen.forEach(e=>{ const l3=L.find(g=>e.matches(g[0])); if(!l3){ if(e.style.backgroundPosition) e.style.backgroundPosition=''; return; }
-      const r=e.getBoundingClientRect(), pinned=e.closest('.topbar,.cartbox')?sy*.5:0, tilt=e.matches('.wordmark')?18:0, mx=tilt&&(+R.getPropertyValue('--mx')||0)*tilt, my=tilt&&(+R.getPropertyValue('--my')||0)*tilt*.6;   // bars that stay on screen still get depth from the scroll
+      const r=e.getBoundingClientRect(), pinned=e.closest('.topbar,.cartbox')?sy*.5:0, tilt=e.matches('.wordmark')?18:e.matches('.hbg,.hrim')?46:0, mx=tilt&&(+R.getPropertyValue('--mx')||0)*tilt, my=tilt&&(+R.getPropertyValue('--my')||0)*tilt*.6;   // bars that stay on screen still get depth from the scroll
       out.push([e,l3[1].map(l=>((-(r.left+mx)*l[2]+l[3]*t)%l[1]).toFixed(2)+'px '+((-(r.top+pinned+my)*l[2]+l[4]*t)%l[1]).toFixed(2)+'px').join(',')]); });
     out.forEach(([e,p])=>{ e.style.backgroundPosition=p; }); req=requestAnimationFrame(frame); }
   function paint(){ season=CWSeason.name; B.style.setProperty('--glow',(SMOKE[season]||SMOKE.winter)[3]);
-    const get=(k,f)=>made[k+season]||(made[k+season]=f()); L=[];
+    const get=(k,f)=>made[k+season]||(made[k+season]=f()), big=z=>get('box',()=>make(season)).map(l=>[l[0],l[1]*z,...l.slice(2)]); L=[['.hbg',big(1.5)],['.hrim',big(.8)]];   // the banner: the same smoke, larger, and seen smaller through the thick edge of the glass
     if(SEL) L.push([SEL,get('box',()=>make(season))]); if(words) L.push(['.hero h1',get('title',()=>text(season))],['.wordmark',get(night?'logoN':'logo',()=>text(season,!night,true))]);
     tag.textContent=L.map(([sel,g])=>sel.split(',').map(s=>'body '+s).join(',')+'{background-color:'+(sel==='.hero h1'?'#fff':'#17181a')+';background-image:'+g.map(l=>'url('+l[0]+')').join(',')+';background-size:'+g.map(l=>l[1]+'px').join(',')+';background-repeat:repeat}').join('\n'); }
-  function go(){ B.classList.toggle('deeptext',words); document.querySelectorAll(EVERY).forEach(e=>e.style.backgroundPosition=''); if(!SEL&&!words){ L=null; tag.textContent=''; return; } lastY=-1; paint(); if(!req) req=requestAnimationFrame(frame); }
+  function go(){ B.classList.toggle('deeptext',words); document.querySelectorAll(EVERY).forEach(e=>e.style.backgroundPosition=''); lastY=-1; paint(); if(!req) req=requestAnimationFrame(frame); }
   const HALF=new Set(['i97','i98','i104','i105','i106','i107']);   // their photos only show half of the item
   // where: 'all' = behind every piece of clothing (cut out of its photo), 'fits' = only the fit boxes, '' = off
   function set(n){ where=n; const cut=n==='all'&&window.CUTOUTS;
