@@ -4,7 +4,7 @@
   const root=document.documentElement, B=document.body, stage=document.getElementById('stage'), rnd=(a,b)=>a+Math.random()*(b-a);
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
   document.head.insertAdjacentHTML('beforeend',`<style>
-.card,.fitcard{transition:opacity .4s}.spot .card:not(.lit),.spot .fitcard:not(.lit){opacity:.6}
+.card .ph::after,.fitcard .mosaic::after{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,.1) 30%,rgba(0,0,0,.55) 100%)}.spot .card:not(.lit) .ph::after,.spot .fitcard:not(.lit) .mosaic::after{opacity:1}
 @media(max-width:900px){.topbar .wordmark{position:relative;width:max-content;margin-inline:auto}}
 .shine .wordmark::after{content:'CULTUREWEAR';position:absolute;inset:0;color:transparent;background:linear-gradient(105deg,transparent 40%,rgba(12,14,18,.5) 46%,rgba(236,241,247,.86) 49%,rgba(236,241,247,.86) 51%,rgba(12,14,18,.5) 54%,transparent 60%) 120% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:cwshine 1.6s ease-in-out both;pointer-events:none}
 @keyframes cwshine{0%{background-position:120% 0}100%{background-position:-20% 0}}
@@ -17,7 +17,7 @@
 @media(hover:none){#setbox [data-t=spot],#setbox [data-t=cursor]{display:none}}
 </style>`);
 
-  /* ---- spotlight: the item you point at stays bright, the others dim a little ---- */
+  /* ---- spotlight: the item you point at stays bright, the others get a light black vignette ---- */
   let spot=false, lit=null, wait=0;
   const light=c=>{ if(c===lit) return; clearTimeout(wait); wait=setTimeout(()=>{ if(lit) lit.classList.remove('lit'); lit=c; if(c) c.classList.add('lit'); B.classList.toggle('spot',!!c); },c?140:220); };
   if(mouse){ document.addEventListener('pointerover',e=>{ if(spot) light(e.target.closest&&e.target.closest('.card,.fitcard')); },{passive:true}); root.addEventListener('pointerleave',()=>light(null)); }
