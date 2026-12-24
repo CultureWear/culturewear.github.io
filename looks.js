@@ -27,7 +27,7 @@
   let floor=false, man=null, feet=H, mid=W/2, turn=0, grown=0, key='', seed=[];
   const sow=()=>{ seed=Array.from({length:46},()=>{ const side=Math.random()<.5?-1:1; return {x:side*Math.pow(Math.random(),.8),y:Math.random(),r:rnd(.8,1.3),a:rnd(-.5,.5),k:Math.random(),at:Math.random()}; }); grown=0; };
   async function cut(){ const me=++turn, im=[...stage.querySelectorAll('#avatar,img.layer:not(.acc)')].filter(i=>!i.closest('.cwghost')), k=im.map(i=>i.src.length+i.src.slice(-40)).join(); if(k===key&&man) return draw(); await Promise.all(im.map(i=>i.decode().catch(()=>{}))); if(me!==turn) return; key=k;
-    const c=document.createElement('canvas'); c.width=W; c.height=H; const q=c.getContext('2d',{willReadFrequently:true}); q.fillStyle='#fff'; q.fillRect(0,0,W,H); im.forEach(i=>{ if(i.naturalWidth) q.drawImage(i,0,0,W,H); });
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const q=c.getContext('2d',{willReadFrequently:true}); q.fillStyle='#fff'; q.fillRect(0,0,W,H); im.forEach(i=>{ if(!i.naturalWidth) return; const p=i.classList.contains('half')?.5:1; q.drawImage(i,0,0,i.naturalWidth,i.naturalHeight*p,0,0,W,H*p); });
     const y0=Math.round(H*.7), d=q.getImageData(0,y0,W,H-y0), h=H-y0, p=d.data, out=new Uint8Array(W*h), st=[], white=i=>Math.min(p[i*4],p[i*4+1],p[i*4+2])>150;   // white that touches the edge is paper, the rest is him
     const add=i=>{ if(!out[i]&&white(i)){ out[i]=1; st.push(i); } }; for(let y=0;y<h;y++){ add(y*W); add(y*W+W-1); } for(let x=0;x<W;x++) add((h-1)*W+x);
     while(st.length){ const i=st.pop(), x=i%W; if(x) add(i-1); if(x<W-1) add(i+1); if(i>=W) add(i-W); if(i<W*(h-1)) add(i+W); }
