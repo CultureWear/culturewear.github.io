@@ -643,7 +643,7 @@ body{position:relative}.fitcard,.foot{position:relative}
 </style>
 <script>
 (function(){
-  const R=document.documentElement.style, hero=document.querySelector('.hero');
+  const hero=document.querySelector('.hero'), RS=[hero.style,document.querySelector('.topbar').style], R={setProperty:(k,v)=>RS.forEach(s=>s.setProperty(k,v))};   // only on the two places that use it: on the whole page every move would restyle everything
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, mouse=matchMedia('(hover:hover) and (pointer:fine)').matches;
   hero.insertAdjacentHTML('afterbegin','<div class="hbg"></div><div class="hrim"></div>');
   const cl=v=>Math.max(-1,Math.min(1,v)), T={mx:0,my:0}, C={mx:0,my:0}; let run=false, card=null;
@@ -663,7 +663,7 @@ body{position:relative}.fitcard,.foot{position:relative}
     },{passive:true});
     document.addEventListener('pointerleave',()=>{ drop(); T.mx=T.my=0; kick(); });
   } else {                                               // phones: the same depth, driven by scrolling
-    const seen=new Set(), io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));
+    const seen=new Set(), io=new IntersectionObserver(es=>es.forEach(e=>{ e.isIntersecting?seen.add(e.target):seen.delete(e.target); e.target.querySelectorAll('.ph img,.mosaic img').forEach(i=>i.style.willChange=e.isIntersecting?'transform':''); }));
     document.querySelectorAll('.card,.fitcard').forEach(c=>io.observe(c));
     const mid=el=>{ const r=el.getBoundingClientRect(); return cl((r.top+r.height/2-innerHeight/2)/(innerHeight/2)); };
     const sc=()=>{ T.my=mid(hero)*1.3; T.mx=T.my*.5; kick();
@@ -683,6 +683,7 @@ body{position:relative}.fitcard,.foot{position:relative}
 .deeptext .wordmark{transform:translate3d(calc(var(--mx)*5px),calc(var(--my)*3px),0);filter:drop-shadow(calc(var(--mx)*-4px) calc(3px + var(--my)*-2px) 3px rgba(20,26,34,.2))}
 .flat-banner .hero h1{filter:none}.flat-banner .wordmark{transform:none}
 .deep .mosaic::before,.all .card .ph::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 12px 26px rgba(0,0,0,.6),inset 0 -3px 12px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none}
+.cwsm{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}.hbg .cwsm,.hrim .cwsm,.deep .mosaic .cwsm,.all .card .ph .cwsm{display:block}.hbg,.hrim,.deep .mosaic,.all .card .ph{isolation:isolate}
 .deep .mosaic img{box-shadow:0 10px 22px rgba(0,0,0,.45)}
 .all .card .ph img.cut{position:relative;object-fit:contain;padding:7% 5%;box-sizing:border-box;background:none}.all .mosaic img.cut{object-fit:contain;box-shadow:none;border-radius:0;background:none;width:70%;height:66%}.all .mosaic img.cut:nth-child(1){left:0;top:0}.all .mosaic img.cut:nth-child(2){right:0;bottom:0}
 .all .card .ph::before,.all .mosaic::before{background:radial-gradient(ellipse at 50% 46%,var(--glow),transparent 68%)}
@@ -693,14 +694,14 @@ body.deep .cat.now,body.deep .buy:not(:disabled){box-shadow:inset 0 0 0 99px rgb
 <style id="cwdepth"></style>
 <script>
 (function(){
-  const N=256, B=document.body, R=document.documentElement.style, tag=document.getElementById('cwdepth'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N=256, B=document.body, R=document.querySelector('.hero').style, tag=document.getElementById('cwdepth'), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // repeating noise, so each layer tiles without a seam
   function noise(seed,per,oct){ const L=[]; let a=seed*7919+1; const rnd=()=>{ a=(a*16807)%2147483647; return a/2147483647; };
     for(let o=0,p=per;o<oct;o++,p*=2){ const g=new Float32Array(p*p); for(let i=0;i<g.length;i++) g[i]=rnd(); L.push([p,g]); }
     return (x,y)=>{ let v=0,w=.5,t=0; for(const [p,g] of L){ let u=((x%1+1)%1)*p, q=((y%1+1)%1)*p, i=u|0, j=q|0, fx=u-i, fy=q-j; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy); i%=p; j%=p; const i2=(i+1)%p, j2=(j+1)%p;
       v+=w*((g[j*p+i]*(1-fx)+g[j*p+i2]*fx)*(1-fy)+(g[j2*p+i]*(1-fx)+g[j2*p+i2]*fx)*fy); t+=w; w*=.5; } return v/t; }; }
   const cl=v=>v<0?0:v>1?1:v;
-  function tile(fn,n=N){ const c=document.createElement('canvas'); c.width=c.height=n; const g=c.getContext('2d'), d=g.createImageData(n,n); for(let y=0,k=0;y<n;y++) for(let x=0;x<n;x++,k+=4){ const p=fn(x/n,y/n); d.data[k]=p[0]; d.data[k+1]=p[1]; d.data[k+2]=p[2]; d.data[k+3]=p[3]*255; } g.putImageData(d,0,0); return c.toDataURL(); }
+  function tile(fn,n=N){ const c=document.createElement('canvas'); c.width=c.height=n; const g=c.getContext('2d'), d=g.createImageData(n,n); for(let y=0,k=0;y<n;y++) for(let x=0;x<n;x++,k+=4){ const p=fn(x/n,y/n); d.data[k]=p[0]; d.data[k+1]=p[1]; d.data[k+2]=p[2]; d.data[k+3]=p[3]*255; } g.putImageData(d,0,0); return c; }
   const warp=(s,per,oct,am)=>{ const a=noise(s,per,oct), b=noise(s+1,per,2), c=noise(s+2,per,2); return (x,y)=>a(x+am*(b(x,y)-.5),y+am*(c(x,y)-.5)); };
   // smoke in the colors of each season: [black, middle, light, glow behind the clothes]
   const SMOKE={ winter:[[12,13,16],[92,97,105],[226,230,234],'rgba(205,212,222,.42)'], spring:[[15,7,10],[158,66,94],[252,196,210],'rgba(244,164,186,.46)'],
@@ -716,25 +717,37 @@ body.deep .cat.now,body.deep .buy:not(:disabled){box-shadow:inset 0 0 0 99px rgb
     return [[tile((x,y)=>[...top,Math.pow(1-Math.abs(2*c(x,y)-1),7)*(logo?.6:.95)]),330*z,.3,11,-7],
       [tile((x,y)=>{ const n=cl((b(x,y)-.45)*4.2); return [...dim,n*(logo?.7:.8)]; }),420*z,.62,-8,-5],
       [tile((x,y)=>{ const n=cl((a(x,y)-.3)*2.2); return [...base.map((v,i)=>v+(dim[i]-v)*n*(logo?.5:.6)),1]; }),520*z,1,5,-3]]; }
-  const made={}; let where='', season='', words=false, night=false, L=null, req=0, odd=false, lastY=-1;
-  const BASE_SEL='.fitcard .mosaic,.cat.now,.buy:not(:disabled)', EVERY='.hbg,.hrim,.hero h1,.wordmark,.fitcard .mosaic,.cat,.buy,.card .ph'; let SEL='';
-  const seen=new Set(), io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{rootMargin:'60px'});
-  document.querySelectorAll(EVERY).forEach(e=>io.observe(e));
-  function frame(now){ req=0; if(!L) return; if(CWSeason.name!==season) paint(); odd=!odd; if(odd&&scrollY===lastY){ req=requestAnimationFrame(frame); return; } lastY=scrollY; const t=calm?0:now/1000, sy=scrollY, out=[];
-    seen.forEach(e=>{ const l3=L.find(g=>e.matches(g[0])); if(!l3){ if(e.style.backgroundPosition) e.style.backgroundPosition=''; return; }
-      const r=e.getBoundingClientRect(), pinned=e.closest('.topbar,.cartbox')?sy*.5:0, tilt=e.matches('.wordmark')?18:e.matches('.hbg,.hrim')?46:0, mx=tilt&&(+R.getPropertyValue('--mx')||0)*tilt, my=tilt&&(+R.getPropertyValue('--my')||0)*tilt*.6;   // bars that stay on screen still get depth from the scroll
-      out.push([e,l3[1].map(l=>((-(r.left+mx)*l[2]+l[3]*t)%l[1]).toFixed(2)+'px '+((-(r.top+pinned+my)*l[2]+l[4]*t)%l[1]).toFixed(2)+'px').join(',')]); });
-    out.forEach(([e,p])=>{ e.style.backgroundPosition=p; }); req=requestAnimationFrame(frame); }
+  const made={}; let where='', season='', words=false, night=false, L=[], S=null, req=0, last=0, lastY=-1, lastM='';
+  /* The boxes and the banner get their smoke on a small canvas of their own, so only the smoke is redrawn, never the clothes on top of it.
+     It is soft, so a canvas of 40% of the size looks the same. The letters and the small buttons keep it as a CSS background. */
+  const BOX='.card .ph,.fitcard .mosaic', SMALL='.cat.now,.buy:not(:disabled)', TEXT='.hero h1,.wordmark';
+  const seen=new Set(), smoky=e=>e.matches('.hbg,.hrim')||where&&(where==='all'&&window.CUTOUTS||e.matches('.mosaic'));
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ seen.add(e.target); lastY=-1; } else seen.delete(e.target); }); },{rootMargin:'240px'});
+  document.querySelectorAll('.hbg,.hrim,'+BOX+','+TEXT+',.cat,.buy').forEach(e=>io.observe(e));
+  const mv=k=>+R.getPropertyValue(k)||0;
+  function smoke(e,r,t){ let c=e.cwsm; if(!c){ c=e.cwsm=document.createElement('canvas'); c.className='cwsm'; c.setAttribute('aria-hidden','true'); e.appendChild(c); c.g=c.getContext('2d',{alpha:e.className==='hrim'}); }
+    const big=e.className==='hbg', rim=e.className==='hrim', z=big?1.5:rim?.8:1, k=big?.27:.4, w=e.offsetWidth, h=e.offsetHeight, W=Math.ceil(w*k), H=Math.ceil(h*k), g=c.g; if(!W||!H) return; if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
+    const mx=big||rim?mv('--mx')*46:0, my=big||rim?mv('--my')*28:0; g.globalCompositeOperation='source-over'; g.globalAlpha=1;
+    for(let i=2;i>=0;i--){ const l=S[i], q=l[1]*z, a=q/N*k, x=((-(r.left+mx)*l[2]+l[3]*t)%q)*k, y=((-(r.top+my)*l[2]+l[4]*t)%q)*k; g.setTransform(a,0,0,a,x,y); g.fillStyle=l.p||(l.p=g.createPattern(l[0],'repeat')); g.fillRect(-x/a,-y/a,W/a,H/a); }
+    if(rim){ g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='lighter'; g.globalAlpha=.7; g.drawImage(c,0,0); g.globalAlpha=1; const ring=e.parentElement.ring; if(ring){ g.globalCompositeOperation='destination-in'; g.drawImage(ring,0,0,W,H); } } }
+  function frame(now){ req=requestAnimationFrame(frame); if(CWSeason.name!==season) paint(); const m=mv('--mx')+'|'+mv('--my'), moved=scrollY!==lastY||m!==lastM; if(!moved&&now-last<66) return; last=now; lastY=scrollY; lastM=m;   // it drifts so slowly that 15 pictures a second are enough while nothing moves
+    const t=calm?0:now/1000, sy=scrollY, out=[];
+    seen.forEach(e=>{ if(e.matches('.hbg,.hrim,.ph,.mosaic')){ if(smoky(e)) out.push([e,e.getBoundingClientRect()]); return; }
+      const l3=L.find(g=>e.matches(g[0])); if(!l3){ if(e.style.backgroundPosition) e.style.backgroundPosition=''; return; }
+      const r=e.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||!r.width) return;
+      const pinned=e.closest('.topbar,.cartbox')?sy*.5:0, tilt=e.matches('.wordmark')?18:0, mx=tilt*mv('--mx'), my=tilt*mv('--my')*.6;   // bars that stay on screen still get depth from the scroll
+      out.push([e,l3[1].map(l=>((-(r.left+mx)*l[2]+l[3]*t)%l[1]).toFixed(1)+'px '+((-(r.top+pinned+my)*l[2]+l[4]*t)%l[1]).toFixed(1)+'px').join(',')]); });
+    out.forEach(([e,p])=>{ if(typeof p==='string') e.style.backgroundPosition=p; else smoke(e,p,t); }); }
   function paint(){ season=CWSeason.name; B.style.setProperty('--glow',(SMOKE[season]||SMOKE.winter)[3]);
-    const get=(k,f)=>made[k+season]||(made[k+season]=f()), big=z=>get('box',()=>make(season)).map(l=>[l[0],l[1]*z,...l.slice(2)]); L=[['.hbg',big(1.5)],['.hrim',big(.8)]];   // the banner: the same smoke, larger, and seen smaller through the thick edge of the glass
-    if(SEL) L.push([SEL,get('box',()=>make(season))]); if(words) L.push(['.hero h1',get('title',()=>text(season))],['.wordmark',get(night?'logoN':'logo',()=>text(season,!night,true))]);
-    tag.textContent=L.map(([sel,g])=>sel.split(',').map(s=>'body '+s).join(',')+'{background-color:'+(sel==='.hero h1'?'#fff':'#17181a')+';background-image:'+g.map(l=>'url('+l[0]+')').join(',')+';background-size:'+g.map(l=>l[1]+'px').join(',')+';background-repeat:repeat}').join('\n'); }
-  function go(){ B.classList.toggle('deeptext',words); document.querySelectorAll(EVERY).forEach(e=>e.style.backgroundPosition=''); lastY=-1; paint(); if(!req) req=requestAnimationFrame(frame); }
+    const get=(k,f)=>made[k+season]||(made[k+season]=f()), url=c=>c.url||(c.url=c.toDataURL()); S=get('box',()=>make(season)); L=[];
+    if(where) L.push([SMALL,S]); if(words) L.push(['.hero h1',get('title',()=>text(season))],['.wordmark',get(night?'logoN':'logo',()=>text(season,!night,true))]);
+    tag.textContent='.hbg,.hrim,body.deep .mosaic,body.all .card .ph{background-color:#17181a;background-image:none}.hrim{background:none}\n'+L.map(([sel,g])=>sel.split(',').map(s=>'body '+s).join(',')+'{background-color:'+(sel==='.hero h1'?'#fff':'#17181a')+';background-image:'+g.map(l=>'url('+url(l[0])+')').join(',')+';background-size:'+g.map(l=>l[1]+'px').join(',')+';background-repeat:repeat}').join('\n'); }
+  function go(){ B.classList.toggle('deeptext',words); document.querySelectorAll(TEXT+',.cat,.buy').forEach(e=>e.style.backgroundPosition=''); lastY=-1; paint(); if(!req) req=requestAnimationFrame(frame); }
   const HALF=new Set(['i97','i98','i104','i105','i106','i107']);   // their photos only show half of the item
   // where: 'all' = behind every piece of clothing (cut out of its photo), 'fits' = only the fit boxes, '' = off
   function set(n){ where=n; const cut=n==='all'&&window.CUTOUTS;
     document.querySelectorAll('.card,.fitcard').forEach(c=>{ const ids=c.dataset.id?[c.dataset.id]:FITS[+c.dataset.fit].items.filter(id=>ITEMS.some(i=>i.id===id)); c.querySelectorAll('.ph img,.mosaic img').forEach((im,i)=>{ const u=cut&&CUTOUTS[ids[i]]; if(u){ if(!im.dataset.photo) im.dataset.photo=im.src; im.src=u; } else if(im.dataset.photo){ im.src=im.dataset.photo; delete im.dataset.photo; } im.classList.toggle('cut',!!u); im.classList.toggle('half',!!u&&HALF.has(ids[i])); }); });
-    B.classList.toggle('deep',!!n); B.classList.toggle('all',!!cut); SEL=n?BASE_SEL+(cut?',.card .ph':''):''; go(); }
+    B.classList.toggle('deep',!!n); B.classList.toggle('all',!!cut); go(); }
   window.CWDepth={set,words(v){ words=v; go(); },night(v){ if(v!==night){ night=v; go(); } },colors(){ const c=SMOKE[CWSeason.name]||SMOKE.winter, m=c[1], l=c[2]; return [m,l,m.map((v,i)=>(v+l[i])/2|0)]; },get name(){return where}};
 })();
 </script>

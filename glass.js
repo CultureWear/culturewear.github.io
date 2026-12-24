@@ -23,7 +23,7 @@ body.glass .topbar,body.glass.scrolled .topbar::before{background:none}
 .night #cwglass .rim{opacity:.6}.night #cwglass .sheen{opacity:calc(var(--on)*.45)}
 /* the banner is one thick piece of the same glass: its edge shows the smoke smaller and flipped, the way a thick edge bends it */
 .hrim,.hshine,.hedge{display:none;position:absolute;inset:0;border-radius:inherit;pointer-events:none}.glass .hrim,.glass .hshine,.glass .hedge{display:block}
-.hrim{transform:scaleX(-1);filter:brightness(1.7) saturate(1.2);-webkit-mask:var(--ring) 0 0/100% 100%;mask:var(--ring) 0 0/100% 100%}
+.hrim{transform:scaleX(-1)}
 .hedge{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 3px 5px -1px rgba(255,255,255,.75),inset 0 -3px 5px -2px rgba(255,255,255,.5),inset 0 -22px 30px -20px rgba(0,0,0,.55),inset 0 0 clamp(16px,2.2vw,34px) rgba(255,255,255,.16)}
 .hshine{overflow:hidden}.hshine i{position:absolute;top:0;bottom:0;left:0;width:26%;opacity:calc(var(--on)*.5);transform:translateX(var(--hgo)) skewX(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.1) 25%,rgba(255,255,255,.6) 46%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.1) 62%,transparent)}
 .hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,10,13,.72),rgba(9,10,13,.5) 32%,transparent 62%)}.hero h1{z-index:1}
@@ -51,7 +51,7 @@ body.glass .topbar,body.glass.scrolled .topbar::before{background:none}
     el.classList.add('lens'); }
   function ring(){ const w=hero.offsetWidth, h=hero.offsetHeight; if(!w||ring.at===w+'x'+h) return; ring.at=w+'x'+h; const k=Math.max(1,w/480), c=document.createElement('canvas'), a=c.width=Math.round(w/k), b=c.height=Math.round(h/k), q=c.getContext('2d'), d=q.createImageData(a,b), R=(parseFloat(getComputedStyle(hero).borderTopLeftRadius)||0)/k, T=Math.max(20,Math.min(44,w*.03))/k;   // full at the outer edge, melting away inwards
     for(let y=0,i=3;y<b;y++) for(let x=0;x<a;x++,i+=4){ const u=Math.abs(x+.5-a/2)-a/2+R, v=Math.abs(y+.5-b/2)-b/2+R, dist=R-Math.hypot(Math.max(u,0),Math.max(v,0))-Math.min(Math.max(u,v),0), t=Math.max(0,Math.min(1,1-dist/T)); d.data[i]=255*Math.min(1,t*t*1.7); }
-    q.putImageData(d,0,0); hero.style.setProperty('--ring','url('+c.toDataURL()+')'); }
+    q.putImageData(d,0,0); hero.ring=c; }   // CWDepth cuts the bright edge out with it
   new ResizeObserver(ring).observe(hero);
   function fit(){ if(!B.classList.contains('glass')) return; el.style.left=cats.offsetLeft+'px'; el.style.top=cats.offsetTop+'px'; const w=cats.offsetWidth, h=cats.offsetHeight; if(!w||(w===W&&h===H)) return; W=w; H=h; el.style.width=w+'px'; el.style.height=h+'px'; if(bend) lens(); move(); }
   const ro=new ResizeObserver(fit); ro.observe(cats); ro.observe(bar);
